@@ -1,0 +1,8 @@
+current := 0;
+next := 1;
+repeat input0 times {
+    temp := current + next;
+    current := next;
+    next := temp;
+}
+result := current;

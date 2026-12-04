@@ -1,0 +1,6 @@
+result := 1;
+factor := 1;
+repeat input0 times {
+    result := result * factor;
+    factor := factor + 1;
+}

@@ -1,0 +1,6 @@
+count := input0;
+result := 0;
+repeat count times {
+    result := result + 1;
+    count := count - 1;
+}

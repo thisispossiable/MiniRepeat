@@ -1,0 +1,6 @@
+remaining := input0;
+result := 0;
+while remaining >= 2 {
+    remaining := remaining - 2;
+    result := result + 1;
+}
