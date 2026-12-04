@@ -58,6 +58,7 @@ cd "C:\Users\76560\Desktop\plpd\minirepeat"
 python .\minirepeat.py .\examples\addition.mr 2 3
 python .\minirepeat.py .\examples\factorial.mr 5
 python .\minirepeat.py .\examples\repeat_snapshot.mr 3
+python .\minirepeat.py .\examples\while_recheck.mr 3
 python -m unittest -v
 ```
 
@@ -70,8 +71,10 @@ python -m unittest -v
 - “The tests provide evidence, but they are not a formal proof.”
 
 例子 `repeat_snapshot.mr` 输入 3：开始 `count = 3, result = 0`；每一轮 result 加 1、
-count 减 1；三轮后 `count = 0, result = 3`。哪怕第一轮后 count 变为 2，最初确定的
-次数仍是 3。查看 `minirepeat.py` 的 `execute` 函数，先计算 `count` 再进入 `for`。
+count 设为 0；三轮后 `count = 0, result = 3`。哪怕第一轮后 count 已经变为 0，
+最初确定的次数仍是 3。`while_recheck.mr` 使用相同循环体，但每轮重新检查
+`count > 0`，所以输入 3 时只执行一次并输出 1。查看 `minirepeat.py` 的 `execute`
+函数，先计算 `count` 再进入 `for`。
 
 ## 展示前自测
 

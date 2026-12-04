@@ -1,5 +1,51 @@
 # MiniRepeat
 
+## English quick start
+
+MiniRepeat is an IMP-style integer language with fixed-count iteration.
+`repeat a times { ... }` evaluates `a` once before the loop starts.
+It is a tree-walking interpreter, not a compiler.
+
+Requires Python 3.10 or later; there are no third-party dependencies.
+After cloning or downloading this repository, open a terminal in its root directory:
+
+```powershell
+python minirepeat.py examples\addition.mr 2 3
+python minirepeat.py examples\half.mr 5
+python minirepeat.py examples\factorial.mr 5
+python minirepeat.py examples\fibonacci.mr 6
+python minirepeat.py examples\repeat_snapshot.mr 3
+python minirepeat.py examples\while_recheck.mr 3
+python -m unittest -v
+```
+
+The six program outputs are `5`, `2`, `120`, `8`, `3`, and `1`.
+On macOS/Linux, use `python3` if necessary and replace backslashes in example paths
+with forward slashes.
+
+Pass one or more non-negative integers after the source-file path. They initialise
+`input0`, `input1`, etc.; the interpreter prints the final value of `result`.
+Addition needs two inputs. Variables must be assigned before reading. Internally,
+values and results may be negative integers. Arithmetic uses Python integers:
+there is no fixed-width overflow, but memory, running time and Python's decimal
+conversion limits apply.
+
+Assignments use `:=` and end in `;`. Blocks use braces and have no local scope.
+Arithmetic supports `+`, `-`, `*`, unary minus and parentheses. Conditions use
+`==`, `!=`, `<`, `<=`, `>` or `>=`; `if` requires `else`. A `#` begins a comment.
+Negative repeat counts, undefined variables, syntax errors, a missing `result`
+and file-reading failures are reported as errors with a nonzero exit status.
+
+In the snapshot example, the body sets `count` to zero, but `repeat` still runs
+three times. The comparison program uses `while count > 0` with the same body
+and runs once. A finite repeat count guarantees completion only if each execution
+of its body terminates. There is no execution-step limit or performance benchmark.
+
+AI assisted with the design discussion and generation of the initial interpreter,
+examples, tests and documentation.
+
+## 中文学习与演示说明
+
 一个基于课程 IMP 的小语言。它保留整数变量、赋值、条件判断和 `while`，增加固定次数的
 `repeat`：进入循环时只计算一次次数，即使循环体改变了相关变量，次数也不会改变。
 
@@ -73,7 +119,9 @@ repeat input0 + 1 times {
    输入 `0` 时执行零次，得到 `1`。
 3. 打开 `examples\repeat_snapshot.mr`，运行
    `python .\minirepeat.py .\examples\repeat_snapshot.mr 3`，结果为 `3`。虽然循环体不断
-   把 `count` 减一，次数只在进入时读取一次。
+   把 `count` 设为零，次数只在进入时读取一次。运行
+   `python .\minirepeat.py .\examples\while_recheck.mr 3` 则输出 `1`，
+   因为 `while` 会重新检查条件。
 4. 打开 `minirepeat.py`，解释：`tokenize` 拆分词法单元，`Parser` 把文本变成 AST，
    `evaluate` 计算表达式，`execute` 按语句类型执行；`state` 字典保存变量值。
 5. 运行 `python -m unittest -v`，说明测试包含零输入、奇偶数、两个 `if` 分支、嵌套

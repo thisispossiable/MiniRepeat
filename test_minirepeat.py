@@ -34,6 +34,12 @@ class MiniRepeatTests(unittest.TestCase):
         self.assertEqual(run(source, [1]), 14)
         self.assertEqual(run(source, [0]), 20)
 
+    def test_repeat_snapshots_count_while_while_rechecks(self):
+        for value in (0, 1, 3):
+            with self.subTest(value=value):
+                self.assertEqual(example("repeat_snapshot", value), value)
+                self.assertEqual(example("while_recheck", value), 1 if value > 0 else 0)
+
     def test_nested_repeat_and_count_expression(self):
         source = "result := 0; repeat input0 + 1 times { repeat 2 times { result := result + 1; } }"
         self.assertEqual(run(source, [2]), 6)
