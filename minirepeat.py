@@ -5,10 +5,26 @@ from dataclasses import dataclass
 from pathlib import Path
 import re
 import sys
+"""import tools"""
+"""main -> run code and create parser -> do tokenize as token"""
+"""parser to make token be AST(abstract syntax tree)"""
+"""create state, save input0=2 and input1=3"""
+"""execute run AST and change state"""
+"""get state values and print it out"""
+
+"""source:original code run in cpu and do add ride...."""
+"""token: add,ride,int or others memory Used for short-term storage"""
+"""AST: abstract syntax tree representing the program structure"""
+"""execute:running AST and updating state"""
+"""re:to pach math and int and others"""
+"""sys:show error portect code run in correct way, Prevent computational memory overflow caused by errors"""
 
 
 class LanguageError(Exception):
-    """A source program cannot be parsed or executed."""
+
+    """A source program cannot be parsed or executed. Make sure data is correct."""
+    """do portect use raise LanguageError when something goes wrong"""
+    """raise LanguageError("Undefined variable: ...")->error"""
 
 
 @dataclass(frozen=True)
@@ -19,6 +35,9 @@ class Token:
 
 TOKEN = re.compile(r"\s+|#[^\n]*|[0-9]+|[A-Za-z_][A-Za-z_0-9]*|:=|<=|>=|==|!=|[{}();+*<>-]")
 KEYWORDS = {"if", "else", "while", "repeat", "times"}
+""""""
+"""toekn:1.text(To save token data) 2.set position:abc if read b and go to do other work, aft"""
+"""=< writing method"""
 
 
 def tokenize(source: str) -> list[Token]:
@@ -34,6 +53,15 @@ def tokenize(source: str) -> list[Token]:
         position = match.end()
     tokens.append(Token("<end>", len(source) + 1))
     return tokens
+"""while loop to check all input data text"""
+"""match is match that those data and compare with token data"""
+"""abcd ->search b. a,a->b mark a point and add b as token"""
+
+
+"""works like:"""
+"""-abcd ->a-bcd ->ab-cd ->abc-d->abcd- then stop"""
+
+
 
 
 @dataclass(frozen=True)
@@ -53,8 +81,14 @@ class Binary:
     right: "Expression"
 
 
-Expression = Number | Variable | Binary
+"""set a menmory for storing variables"""
+"""2 +3 * 4"""
+"""       +       """
+"""    2/   \*     """
+"""        3/\4 """
 
+
+Expression = Number | Variable | Binary
 
 @dataclass(frozen=True)
 class Assign:
@@ -79,6 +113,13 @@ class While:
 class Repeat:
     count: Expression
     body: list["Statement"]
+"""AST (Abstract Syntax Tree)"""
+"""assign -> int"""
+"""if -> condition then else"""
+"""while -> condition body"""
+"""repeat -> count body"""
+
+
 
 
 Statement = Assign | If | While | Repeat
@@ -88,25 +129,38 @@ class Parser:
     def __init__(self, source: str):
         self.tokens = tokenize(source)
         self.index = 0
+        """set token list as tokenize"""
+        """set current index to 0"""
+        """self ->compiler itself"""
 
     def current(self) -> Token:
         return self.tokens[self.index]
+    """Control pointer position in the token list"""
 
     def accept(self, text: str) -> bool:
         if self.current().text == text:
             self.index += 1
             return True
         return False
+    """if accept then move to next token"""
 
     def expect(self, text: str) -> None:
         if not self.accept(text):
             token = self.current()
             raise LanguageError(f"Expected {text!r} at position {token.position}, got {token.text!r}")
+    """compare data with memory set"""
+
+
+    """set is a and input is b ->error"""
+    """set is a and input is a -> ok"""
+
 
     def parse(self) -> list[Statement]:
         statements = self.statements()
         self.expect("<end>")
         return statements
+
+    
 
     def statements(self) -> list[Statement]:
         result = []
@@ -140,6 +194,10 @@ class Parser:
         expression = self.expression()
         self.expect(";")
         return Assign(token.text, expression)
+        """to distinguish assignment"""
+        """if loop while repeat or times, loop times"""
+        """works on exectue to set loop times"""
+        
 
     def condition(self) -> Binary:
         left = self.expression()
@@ -148,6 +206,9 @@ class Parser:
             raise LanguageError(f"Expected comparison at position {self.current().position}")
         self.index += 1
         return Binary(operator, left, self.expression())
+    
+        """evaluate binary conditions"""
+
 
     def expression(self) -> Expression:
         result = self.term()
@@ -178,7 +239,7 @@ class Parser:
             self.index += 1
             return Variable(token.text)
         raise LanguageError(f"Expected an expression at position {token.position}, got {token.text!r}")
-
+    """a+b=c->c=a+b"""
 
 def evaluate(expression: Expression, state: dict[str, int]) -> int:
     if isinstance(expression, Number):
@@ -196,7 +257,8 @@ def evaluate(expression: Expression, state: dict[str, int]) -> int:
     if expression.operator == "*":
         return left * right
     raise LanguageError(f"Unknown arithmetic operator: {expression.operator}")
-
+    """use math we can know 1+1=2 1+1*2=3 """
+    """Calculate existence priority"""
 
 def compare(condition: Binary, state: dict[str, int]) -> bool:
     left = evaluate(condition.left, state)
@@ -225,12 +287,26 @@ def execute(statements: list[Statement], state: dict[str, int]) -> None:
         elif isinstance(statement, While):
             while compare(statement.condition, state):
                 execute(statement.body, state)
+            
+            """^^^===This checks the condition before every iteration.===^^^"""
+
+
         elif isinstance(statement, Repeat):
             count = evaluate(statement.count, state)
             if count < 0:
                 raise LanguageError("Repeat count must be non-negative")
             for _ in range(count):
                 execute(statement.body, state)
+            """^^^===The count is evaluated before the loop. 
+            The interpreter then executes the body that many times.===^^^"""
+            
+"""statement state and ->none"""
+"""Calculation entrance to do calculation """
+
+"""------>int data"""
+"""Assign numerical values ->    state = evaluated inputs"""
+
+
 
 
 def run(source: str, inputs: list[int]) -> int:
@@ -260,3 +336,13 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+"""How does it work"""
+
+"""data ->token(transformation as token)"""
+"""token ->use parser to read ->AST (exexcute/evaluate)"""
+"""AST -> state (execution result)-> result and output"""
+
+
+
